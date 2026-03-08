@@ -54,34 +54,39 @@ public class CatalogoService {
             return Optional.of(new ResultadoBuscaLivro(livroExistente.get(), true));
         }
 
-        String idioma = (livroAPI.languages() != null && !livroAPI.languages().isEmpty())
-                ? livroAPI.languages().get(0)
-                : "desconhecido";
+        try {
+            String idioma = (livroAPI.languages() != null && !livroAPI.languages().isEmpty())
+                    ? livroAPI.languages().get(0)
+                    : "desconhecido";
 
-        Integer downloads = livroAPI.downloadCount() != null ? livroAPI.downloadCount() : 0;
+            Integer downloads = livroAPI.downloadCount() != null ? livroAPI.downloadCount() : 0;
 
-        Livro livro = new Livro(livroAPI.title(), idioma, downloads);
+            Livro livro = new Livro(livroAPI.title(), idioma, downloads);
 
-        if (livroAPI.authors() != null) {
-            for (AutorAPI autorAPI : livroAPI.authors()) {
+            if (livroAPI.authors() != null) {
+                for (AutorAPI autorAPI : livroAPI.authors()) {
 
-                if (autorAPI.name() == null || autorAPI.name().isBlank()) continue;
+                    if (autorAPI.name() == null || autorAPI.name().isBlank()) continue;
 
-                Autor autor = autorRepository.findByNomeIgnoreCase(autorAPI.name())
-                        .orElseGet(() -> autorRepository.save(
-                                new Autor(
-                                        autorAPI.name(),
-                                        autorAPI.birthYear(),
-                                        autorAPI.deathYear()
-                                )
-                        ));
+                    Autor autor = autorRepository.findByNomeIgnoreCase(autorAPI.name())
+                            .orElseGet(() -> autorRepository.save(
+                                    new Autor(
+                                            autorAPI.name(),
+                                            autorAPI.birthYear(),
+                                            autorAPI.deathYear()
+                                    )
+                            ));
 
-                livro.adicionarAutor(autor);
+                    livro.adicionarAutor(autor);
+                }
             }
-        }
 
-        Livro livroSalvo = livroRepository.save(livro);
-        return Optional.of(new ResultadoBuscaLivro(livroSalvo, false));
+            Livro livroSalvo = livroRepository.save(livro);
+            return Optional.of(new ResultadoBuscaLivro(livroSalvo, false));
+
+        } catch (Exception e) {
+            throw new RuntimeException("Por um erro de registro, o livro não pôde ser adicionado.", e);
+        }
     }
     @Transactional(readOnly = true)
     public List<Livro> listarLivrosRegistrados() {

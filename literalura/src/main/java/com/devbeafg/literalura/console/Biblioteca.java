@@ -52,26 +52,30 @@ public class Biblioteca {
     }
 
     private void buscarLivro() {
-
         System.out.print("Digite o título do livro: ");
         String titulo = scanner.nextLine().trim();
 
-        Optional<ResultadoBuscaLivro> resultado = catalogoService.buscarRegistrarLivroPorTitulo(titulo);
+        try {
+            Optional<ResultadoBuscaLivro> resultado = catalogoService.buscarRegistrarLivroPorTitulo(titulo);
 
-        if (resultado.isEmpty()) {
-            System.out.println("Nenhum livro encontrado na API para esse título.");
-            return;
+            if (resultado.isEmpty()) {
+                System.out.println("Nenhum livro encontrado na API para esse título.");
+                return;
+            }
+
+            ResultadoBuscaLivro dados = resultado.get();
+
+            if (dados.jaExistia()) {
+                System.out.println("\nO livro já existe no banco de dados.");
+            } else {
+                System.out.println("\nLivro adicionado ao banco de dados.");
+            }
+
+            imprimirLivro(dados.livro());
+
+        } catch (RuntimeException e) {
+            System.out.println(e.getMessage());
         }
-
-        ResultadoBuscaLivro dados = resultado.get();
-
-        if (dados.jaExistia()) {
-            System.out.println("\nO livro já existente no banco de dados.");
-        } else {
-            System.out.println("\nLivro adicionado ao banco de dados.");
-        }
-
-        imprimirLivro(dados.livro());
     }
 
     private void listarLivros() {
